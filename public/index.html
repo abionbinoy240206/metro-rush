@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Metro Rush</title>
+<style>
+  :root { --ink:#1b1f3b; --acc:#ff8a00; --acc2:#ffd166; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#1b1f3b; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#fff; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #c { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #hud { position:fixed; top:max(10px,env(safe-area-inset-top)); left:12px; right:12px; display:none; justify-content:space-between; align-items:flex-start; pointer-events:none; }
+  #hud .big { font-size:34px; font-weight:800; text-shadow:0 2px 0 rgba(0,0,0,.35); line-height:1; }
+  #hud .sub { font-size:16px; font-weight:700; margin-top:6px; text-shadow:0 2px 0 rgba(0,0,0,.35); }
+  #pw { display:flex; gap:6px; margin-top:8px; }
+  .chip { padding:3px 9px; border-radius:99px; font-size:13px; font-weight:800; background:rgba(0,0,0,.4); }
+  .panel { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px; background:linear-gradient(rgba(20,22,50,.55),rgba(20,22,50,.8)); overflow:auto; }
+  .hidden { display:none !important; }
+  h1 { margin:0; font-size:clamp(38px,9vw,68px); letter-spacing:2px; font-weight:900; color:var(--acc2); text-shadow:0 4px 0 #c2410c,0 8px 18px rgba(0,0,0,.45); transform:skew(-4deg); }
+  h2 { margin:0; font-size:30px; font-weight:900; color:var(--acc2); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  button, input { font:inherit; }
+  .btn { border:0; border-radius:14px; padding:13px 30px; font-weight:900; font-size:20px; color:#fff; background:var(--acc); box-shadow:0 5px 0 #b45309; cursor:pointer; }
+  .btn:active { transform:translateY(3px); box-shadow:0 2px 0 #b45309; }
+  .btn.alt { background:#3b82f6; box-shadow:0 5px 0 #1d4ed8; }
+  input.name { width:210px; padding:10px 14px; border-radius:12px; border:2px solid #ffffff55; background:#00000055; color:#fff; font-size:18px; text-align:center; outline:none; }
+  input.name:focus { border-color:var(--acc2); }
+  .char { width:78px; padding:8px 4px; border-radius:12px; border:3px solid transparent; background:#00000055; color:#fff; cursor:pointer; text-align:center; font-weight:800; font-size:13px; }
+  .char i { display:block; width:34px; height:34px; border-radius:50%; margin:0 auto 4px; border:3px solid #fff3; }
+  .char.sel { border-color:var(--acc2); background:#ffffff22; }
+  .lb { background:#00000055; border-radius:14px; padding:10px 16px; min-width:260px; max-width:92vw; }
+  .lb h3 { margin:0 0 6px; font-size:15px; letter-spacing:1px; color:var(--acc2); text-align:center; }
+  .lb ol { margin:0; padding:0; list-style:none; font-size:15px; font-weight:700; }
+  .lb li { display:flex; justify-content:space-between; gap:16px; padding:2px 0; }
+  .lb li b { color:var(--acc2); width:28px; display:inline-block; }
+  .lb li.me { color:#7dffb0; }
+  .hint { font-size:13px; opacity:.8; text-align:center; max-width:340px; }
+  #stat { font-size:15px; font-weight:700; min-height:20px; text-align:center; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div>
+    <div class="big" id="score">0</div>
+    <div id="pw"></div>
+  </div>
+  <div style="text-align:right">
+    <div class="sub">🪙 <span id="coins">0</span></div>
+    <div class="sub" style="font-size:13px;opacity:.85">BEST <span id="bestHud">0</span></div>
+  </div>
+</div>
+
+<div id="menu" class="panel">
+  <h1>METRO RUSH</h1>
+  <input id="name" class="name" maxlength="14" placeholder="Your name" autocomplete="off">
+  <div class="row" id="chars"></div>
+  <button class="btn" id="play">PLAY</button>
+  <div class="lb"><h3>🏆 TOP RUNNERS</h3><ol id="lb1"><li>Loading…</li></ol></div>
+  <div class="hint">← → switch lane · ↑ / Space jump · ↓ roll · swipe on touch<br>Jump onto low cargo cars and ride them. Grab ⚡ magnet, ×2 and 🚀 jetpack.</div>
+</div>
+
+<div id="over" class="panel hidden">
+  <h2>CRASHED!</h2>
+  <div style="font-size:44px;font-weight:900" id="fScore">0</div>
+  <div class="row"><span class="chip">🪙 <span id="fCoins">0</span></span><span class="chip">BEST <span id="fBest">0</span></span></div>
+  <div id="stat"></div>
+  <div class="lb"><h3>🏆 TOP RUNNERS</h3><ol id="lb2"></ol></div>
+  <div class="row">
+    <button class="btn" id="again">RUN AGAIN</button>
+    <button class="btn alt" id="toMenu">MENU</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
